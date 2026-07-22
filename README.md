@@ -88,13 +88,17 @@ PORT=4000 DASHBOARD_LABEL="Raj's Dashboard (local)" npm start
 
 ## Screenshots
 
-_Add screenshots here before zipping for submission:_
+**Live application** — [rajs-dashboard.onrender.com](https://rajs-dashboard.onrender.com),
+heading reads "Raj's Dashboard (Live)" confirming `DASHBOARD_LABEL` is being
+read from the environment on the deployed instance:
 
-1. **Live application in the browser** — the dashboard running at the
-   deployed Render URL, showing the Bookmarked Links card populated from
-   `GET /api/items`.
-2. **Deployment process** — a screenshot of the Render dashboard (or
-   terminal output) showing a successful build/deploy.
+![Live dashboard](screenshots/live-app.webp)
+
+**Deployment process** — Render build/deploy log showing `npm start` →
+`node server.js` → "Your service is live" → requests hitting `/api/config`
+and `/api/items`:
+
+![Render deploy log](screenshots/render-deploy-log.webp)
 
 ## File structure
 
