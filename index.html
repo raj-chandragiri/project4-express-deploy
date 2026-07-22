@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a, #b30000);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        /* Page heading */
+        h1 {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Dashboard container holds the two cards side by side */
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* Shared card styling for both sections */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            flex: 1;
+            min-width: 300px;
+            max-width: 420px;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            color: #b30000;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Profile card content */
+        .profile-info p {
+            margin: 12px 0;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .profile-info span {
+            font-weight: 600;
+            color: #555;
+        }
+
+        /* Color swatch displayed next to the favorite color */
+        .color-swatch {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-left: 8px;
+            border: 2px solid #ddd;
+        }
+
+        /* Form styling */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="color"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #b30000;
+        }
+
+        input[type="color"] {
+            height: 44px;
+            cursor: pointer;
+        }
+
+        /* Submit button */
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1a1a1a, #b30000);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* Inline validation feedback shown under form fields */
+        .field-error {
+            display: block;
+            min-height: 18px;
+            color: #b30000;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* Bookmarks card spans the full dashboard width */
+        .card.wide {
+            flex-basis: 100%;
+            max-width: 900px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .form-group-small {
+            flex: 0 0 140px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #b30000;
+        }
+
+        .bookmark-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .bookmark-toolbar input,
+        .bookmark-toolbar select {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .btn-secondary {
+            width: auto;
+            padding: 10px 16px;
+            background: #eee;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.8;
+        }
+
+        .btn-danger {
+            width: auto;
+            flex-shrink: 0;
+            background: #b30000;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.85;
+        }
+
+        .category-summary {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            background: #f4f4f4;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            color: #555;
+            border: 1px solid #ddd;
+        }
+
+        .bookmark-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bookmark-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 12px 16px;
+            border-left: 4px solid #b30000;
+            transition: background 0.2s ease;
+        }
+
+        .bookmark-item:hover {
+            background: #f1f1f1;
+        }
+
+        .bookmark-item a {
+            color: #1a1a1a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .bookmark-item a:hover {
+            text-decoration: underline;
+        }
+
+        .bookmark-meta {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .json-tools {
+            margin-top: 24px;
+            border-top: 2px solid #eee;
+            padding-top: 16px;
+        }
+
+        .json-panel:not([hidden]) {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #b30000;
+        }
+
+        /* Featured User card (Practice 8: fetch + async/await) */
+        #load-user-btn {
+            margin-bottom: 16px;
+        }
+
+        #user-display p {
+            margin: 12px 0;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        #user-display .loading {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Fetched Data card (Project 3: simulated API interaction) */
+        .card-subtitle {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #888;
+        }
+
+        .fetch-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .fetch-toolbar input {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .fetch-toolbar input:disabled {
+            background: #f4f4f4;
+            cursor: not-allowed;
+        }
+
+        .fetch-status {
+            min-height: 20px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .fetch-status.loading {
+            color: #b30000;
+            font-style: italic;
+        }
+
+        .fetch-status.error {
+            color: #fff;
+            background: #b30000;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        .fetch-status.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .post-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .post-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 16px;
+            border-left: 4px solid #b30000;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .post-card.saving {
+            opacity: 0.6;
+        }
+
+        .post-card h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+            text-transform: capitalize;
+        }
+
+        .post-card p {
+            font-size: 0.85rem;
+            color: #555;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .post-card .post-details {
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .post-card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            width: auto;
+            padding: 0;
+            font-size: 1.3rem;
+            line-height: 1;
+            color: #ccc;
+            cursor: pointer;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .favorite-btn.is-favorited {
+            color: #f5b301;
+        }
+
+        .favorite-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .details-btn {
+            width: auto;
+        }
+
+        /* Responsive: stack cards vertically on small screens */
+        @media (max-width: 680px) {
+            .dashboard {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .card {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Page heading (label is fetched from the server, which reads it from process.env) -->
+    <h1 id="dashboard-title">Raj's Personal Dashboard</h1>
+
+    <div class="dashboard">
+
+        <!-- Profile Card: displays user information dynamically -->
+        <section class="card" id="profile-card">
+            <h2>Profile Card</h2>
+            <div class="profile-info">
+                <p><span>Name:</span> <span id="display-name">Not provided</span></p>
+                <p><span>Email:</span> <span id="display-email">Not provided</span></p>
+                <p>
+                    <span>Favorite Color:</span>
+                    <span id="display-color">Not provided</span>
+                    <span class="color-swatch" id="color-swatch"></span>
+                </p>
+            </div>
+        </section>
+
+        <!-- User Input Form: collects name, email, and favorite color -->
+        <section class="card">
+            <h2>Update Profile</h2>
+            <form id="profile-form">
+                <div class="form-group">
+                    <label for="name-input">Name</label>
+                    <input type="text" id="name-input" placeholder="Enter your name" required>
+                    <span class="field-error" id="name-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                    <label for="email-input">Email</label>
+                    <input type="email" id="email-input" placeholder="Enter your email" required>
+                    <span class="field-error" id="email-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                    <label for="color-input">Favorite Color</label>
+                    <input type="color" id="color-input" value="#b30000">
+                </div>
+                <button type="submit">Update Profile</button>
+            </form>
+        </section>
+
+        <!-- Bookmarked Links Card: structured data demo (Project 2) -->
+        <section class="card wide" id="bookmarks-card">
+            <h2>Bookmarked Links <span class="card-subtitle">(live via Express API)</span></h2>
+
+            <form id="bookmark-form" class="bookmark-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookmark-title">Title</label>
+                        <input type="text" id="bookmark-title" placeholder="e.g. MDN Web Docs">
+                        <span class="field-error" id="bookmark-title-error" aria-live="polite"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookmark-url">URL</label>
+                        <input type="text" id="bookmark-url" placeholder="e.g. developer.mozilla.org">
+                        <span class="field-error" id="bookmark-url-error" aria-live="polite"></span>
+                    </div>
+                    <div class="form-group form-group-small">
+                        <label for="bookmark-category">Category</label>
+                        <select id="bookmark-category">
+                            <option value="Work">Work</option>
+                            <option value="Learning">Learning</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" title="Add this link to your bookmarks">Add Bookmark</button>
+            </form>
+
+            <div class="bookmark-toolbar">
+                <input type="text" id="bookmark-search" placeholder="Search by title...">
+                <select id="bookmark-filter" title="Filter by category">
+                    <option value="All">All Categories</option>
+                    <option value="Work">Work</option>
+                    <option value="Learning">Learning</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Other">Other</option>
+                </select>
+                <select id="bookmark-sort" title="Sort the list">
+                    <option value="newest">Newest First</option>
+                    <option value="title">Title (A-Z)</option>
+                    <option value="category">Category</option>
+                </select>
+                <button type="button" id="clear-bookmarks-btn" class="btn-secondary" title="Delete every bookmark">Clear All</button>
+            </div>
+
+            <div class="category-summary" id="category-summary"></div>
+
+            <div class="fetch-status" id="bookmark-status" aria-live="polite"></div>
+
+            <ul class="bookmark-list" id="bookmark-list">
+                <!-- Bookmarks render here dynamically via app.js, fetched from GET /api/items -->
+            </ul>
+
+            <div class="json-tools">
+                <button type="button" id="toggle-json-btn" class="btn-secondary">Show JSON Data</button>
+                <div class="json-panel" id="json-panel" hidden>
+                    <label for="json-output">Current data as JSON (from GET /api/items):</label>
+                    <textarea id="json-output" rows="6" readonly></textarea>
+
+                    <label for="json-input">Paste JSON to import / restore data (replaces server data via the API):</label>
+                    <textarea id="json-input" rows="4" placeholder='[{"id":1,"title":"Example","url":"https://example.com","category":"Work","dateAdded":"2026-01-01"}]'></textarea>
+                    <span class="field-error" id="json-import-error" aria-live="polite"></span>
+                    <button type="button" id="import-json-btn" class="btn-secondary">Import JSON</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured User Card: fetches external data via fetch() + async/await (Practice 8) -->
+        <section class="card" id="featured-user-card">
+            <h2>Featured User</h2>
+            <button type="button" id="load-user-btn" class="btn-secondary">Load User</button>
+            <div id="user-display">
+                <!-- The fetched user data will appear here -->
+            </div>
+        </section>
+
+        <!-- Fetched Data Card: full simulated API interaction (Project 3) -->
+        <section class="card wide" id="fetched-data-card">
+            <h2>Fetched Data <span class="card-subtitle">(posts from a public API)</span></h2>
+
+            <div class="fetch-toolbar">
+                <button type="button" id="load-posts-btn" class="btn-secondary">Load Posts</button>
+                <button type="button" id="clear-posts-btn" class="btn-secondary">Clear</button>
+                <input type="text" id="post-search" placeholder="Search by title..." disabled>
+            </div>
+
+            <div class="fetch-status" id="fetch-status" aria-live="polite"></div>
+
+            <ul class="post-list" id="post-list">
+                <!-- Fetched posts render here dynamically via dashboard_project.js -->
+            </ul>
+        </section>
+
+    </div>
+
+    <!-- External JavaScript files for dashboard functionality -->
+    <script src="app.js"></script>
+    <script src="fetch_practice.js"></script>
+    <script src="dashboard_project.js"></script>
+</body>
+</html>
